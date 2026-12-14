@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const root = __dirname;
-const dataDir = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || (process.env.RAILWAY_ENVIRONMENT ? '/data' : path.join(root, 'data'));
+const production = process.env.NODE_ENV === 'production';
+const dataDir = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || (production ? '/data' : path.join(root, 'data'));
 fs.mkdirSync(dataDir, { recursive: true });
 function persistedSecret(file, bytes) {
   const target = path.join(dataDir, file);
@@ -13,7 +14,6 @@ function persistedSecret(file, bytes) {
   fs.writeFileSync(target, value + '\n', { mode: 0o600, flag: 'wx' });
   return value;
 }
-const production = process.env.NODE_ENV === 'production';
 const generatedPin = persistedSecret('dashboard-pin.txt', 4).slice(0, 8);
 const generatedSessionSecret = persistedSecret('session-secret.txt', 48);
 if (production && !process.env.DASHBOARD_PIN) console.warn('[RB-WA] First-run dashboard PIN:', generatedPin, '(save it; set DASHBOARD_PIN to replace it)');
