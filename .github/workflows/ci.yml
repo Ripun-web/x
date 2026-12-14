@@ -14,3 +14,5 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run check
+      - run: npm test
+      - run: docker build -t rb-whatsapp-manager:test .
