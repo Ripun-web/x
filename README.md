@@ -24,14 +24,14 @@ cp .env.example .env
 npm start
 ```
 
-Open http://localhost:3000. Initial dashboard PIN: **784180**. Change it before public production use.
+Open http://localhost:3000. Local development PIN: **784180**. In production, the first boot generates a private random PIN and prints it once in the service logs; save it or set DASHBOARD_PIN yourself.
 
 ## Railway deployment
 
 1. Deploy this repository as one Railway service using the included Dockerfile.
 2. Add a Railway Volume and mount it at **/data**.
 3. Deploy. Railway supplies `PORT`; the server binds to `0.0.0.0`.
-4. In Railway Variables, set a private `DASHBOARD_PIN` and long random `SESSION_SECRET`. This is strongly recommended before exposing the generated domain.
+4. In Railway Variables, optionally set a private `DASHBOARD_PIN` and long random `SESSION_SECRET`. If omitted, both are generated and persisted under `/data` on first boot; the initial PIN is printed in service logs. Save it securely.
 5. Open the Railway-generated domain, log in, and pair WhatsApp.
 
 The app stores SQLite at `/data/rb-whatsapp.sqlite` and Baileys credentials under `/data/auth`. Without a persistent volume, those files may be lost when the container is replaced.
