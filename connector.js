@@ -162,7 +162,7 @@ app.use('/docs',express.static(path.join(__dirname,'docs'),{extensions:['html']}
 app.use(express.static(config.publicDir,{index:'index.html',maxAge:'1h'}));
 app.get('/login',(req,res)=>res.sendFile(path.join(config.publicDir,'index.html')));
 app.get('/dashboard',(req,res)=>res.sendFile(path.join(config.publicDir,'index.html')));
-app.get('*',(req,res)=>res.sendFile(path.join(config.publicDir,'index.html')));
+app.get(/.*/,(req,res)=>res.sendFile(path.join(config.publicDir,'index.html')));
 app.use((err,req,res,next)=>{log.error({err:err.message},'request error');if(res.headersSent)return next(err);return json(res,500,{error:'Internal server error'});});
 const server=app.listen(config.port,config.host,()=>log.info(`${config.name} ${config.version} listening on ${config.host}:${config.port}`));
 startConnection().catch(e=>log.error({err:e.message},'Initial WhatsApp startup failed'));
