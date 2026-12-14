@@ -77,7 +77,7 @@ app.use('/api',apiLimiter);
 app.use((req,res,next)=>{ const start=Date.now(); res.on('finish',()=>{ if(req.path.startsWith('/api/')) { try{apiLog.run(req.method,req.path,res.statusCode,Date.now()-start);}catch{} } }); next(); });
 
 app.get('/api/health',(req,res)=>json(res,200,{service:'rb-whatsapp-manager',version:config.version,uptime:process.uptime(),connected:!!sock?.user,db:'ok'}));
-app.get('/api/status',(req,res)=>json(res,200,{connected:!!sock?.user,connecting,qrAvailable:!!qrText&&qrExpiresAt>Date.now(),qrExpiresAt:qrExpiresAt||null,reconnectAttempts,lastDisconnect,account:sock?.user?{id:sock.user.id,name:sock.user.name||null}:null}));
+app.get('/api/status',(req,res)=>json(res,200,{connected:!!sock?.user,connecting,qrAvailable:!!qrText&&qrExpiresAt>Date.now(),reconnectAttempts}));
 app.get('/api/version',(req,res)=>json(res,200,{name:config.name,version:config.version,node:process.version}));
 app.get('/api/uptime',(req,res)=>json(res,200,{seconds:Math.floor(process.uptime()),startedAt:new Date(startedAt).toISOString()}));
 app.get('/api/system',(req,res)=>json(res,200,{node:process.version,platform:process.platform,arch:process.arch,memory:process.memoryUsage(),uptime:process.uptime(),storage:config.dataDir}));
@@ -95,7 +95,7 @@ app.post('/api/logout',auth,csrf,(req,res)=>{ for(const [id,s] of sessions) if(s
 app.get('/api/session',auth,(req,res)=>json(res,200,{authenticated:true,csrf:req.session.csrf,expiresAt:new Date(req.session.expires).toISOString()}));
 
 app.use('/api',auth);
-app.use('/api',csrf);
+app.use('/api',csrf);\napp.get('/api/system',(req,res)=>json(res,200,{node:process.version,platform:process.platform,arch:process.arch,memory:process.memoryUsage(),uptime:process.uptime(),storage:config.dataDir}));\n
 app.get('/api/connection',(req,res)=>res.json({success:true,connected:!!sock?.user,connecting,account:sock?.user||null,qrAvailable:!!qrText&&qrExpiresAt>Date.now(),reconnectAttempts,lastDisconnect}));
 app.get('/api/qr',async(req,res)=>{ if(!qrText||qrExpiresAt<Date.now()) return json(res,404,{error:'QR not available'}); return json(res,200,{qr:qrText,expiresAt:new Date(qrExpiresAt).toISOString(),image:await QRCode.toDataURL(qrText)}); });
 app.get('/api/qr.png',async(req,res)=>{ if(!qrText||qrExpiresAt<Date.now()) return json(res,404,{error:'QR not available'}); res.type('png').send(await QRCode.toBuffer(qrText,{width:560,margin:2})); });
