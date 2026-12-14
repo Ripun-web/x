@@ -95,7 +95,9 @@ app.post('/api/logout',auth,csrf,(req,res)=>{ for(const [id,s] of sessions) if(s
 app.get('/api/session',auth,(req,res)=>json(res,200,{authenticated:true,csrf:req.session.csrf,expiresAt:new Date(req.session.expires).toISOString()}));
 
 app.use('/api',auth);
-app.use('/api',csrf);\napp.get('/api/system',(req,res)=>json(res,200,{node:process.version,platform:process.platform,arch:process.arch,memory:process.memoryUsage(),uptime:process.uptime(),storage:config.dataDir}));\n
+app.use('/api',csrf);
+app.get('/api/system',(req,res)=>json(res,200,{node:process.version,platform:process.platform,arch:process.arch,memory:process.memoryUsage(),uptime:process.uptime(),storage:config.dataDir}));
+
 app.get('/api/connection',(req,res)=>res.json({success:true,connected:!!sock?.user,connecting,account:sock?.user||null,qrAvailable:!!qrText&&qrExpiresAt>Date.now(),reconnectAttempts,lastDisconnect}));
 app.get('/api/qr',async(req,res)=>{ if(!qrText||qrExpiresAt<Date.now()) return json(res,404,{error:'QR not available'}); return json(res,200,{qr:qrText,expiresAt:new Date(qrExpiresAt).toISOString(),image:await QRCode.toDataURL(qrText)}); });
 app.get('/api/qr.png',async(req,res)=>{ if(!qrText||qrExpiresAt<Date.now()) return json(res,404,{error:'QR not available'}); res.type('png').send(await QRCode.toBuffer(qrText,{width:560,margin:2})); });
@@ -141,7 +143,9 @@ app.post('/api/send-location',async(req,res)=>{const phone=normalizePhone(req.bo
 app.get('/api/contacts',(req,res)=>{const rows=db.prepare('SELECT * FROM contacts ORDER BY name LIMIT 1000').all();return json(res,200,{contacts:rows});});
 app.post('/api/contacts',(req,res)=>{const name=String(req.body.name||'').trim(),phone=normalizePhone(req.body.phone);if(!name||!phone)return json(res,400,{error:'name and valid phone required'});try{const r=db.prepare('INSERT INTO contacts(name,phone,tags) VALUES(?,?,?)').run(name,phone,String(req.body.tags||''));return json(res,201,{id:r.lastInsertRowid});}catch(e){return json(res,409,{error:'Contact already exists'});}});
 app.post('/api/contacts/import',(req,res)=>{if(!Array.isArray(req.body.contacts)||req.body.contacts.length>5000)return json(res,400,{error:'contacts array required (max 5000)'});const stmt=db.prepare('INSERT OR IGNORE INTO contacts(name,phone,tags) VALUES(?,?,?)');const tx=db.transaction(rows=>{let count=0;for(const c of rows){const p=normalizePhone(c.phone);if(p&&String(c.name||'').trim())count+=stmt.run(String(c.name).trim(),p,String(c.tags||'')).changes;}return count;});return json(res,200,{imported:tx(req.body.contacts)});});
-app.get('/api/contacts/export',(req,res)=>{const rows=db.prepare('SELECT name,phone,tags FROM contacts ORDER BY name').all();res.setHeader('Content-Type','text/csv');res.setHeader('Content-Disposition','attachment; filename="rb-contacts.csv"');res.send('name,phone,tags\\n'+rows.map(r=>[r.name,r.phone,r.tags].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n'));});
+app.get('/api/contacts/export',(req,res)=>{const rows=db.prepare('SELECT name,phone,tags FROM contacts ORDER BY name').all();res.setHeader('Content-Type','text/csv');res.setHeader('Content-Disposition','attachment; filename="rb-contacts.csv"');res.send('name,phone,tags\
+'+rows.map(r=>[r.name,r.phone,r.tags].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\
+'));});
 app.delete('/api/contacts/:id',(req,res)=>{const r=db.prepare('DELETE FROM contacts WHERE id=?').run(Number(req.params.id));return json(res,r.changes?200:404,{deleted:!!r.changes});});
 app.get('/api/chats',(req,res)=>{const rows=db.prepare('SELECT phone,MAX(created_at) last_message,COUNT(*) messages FROM messages GROUP BY phone ORDER BY last_message DESC LIMIT 200').all();return json(res,200,{chats:rows});});
 app.get('/api/groups',async(req,res)=>{if(!sock?.user)return json(res,503,{error:'WhatsApp is not connected'});try{const groups=await sock.groupFetchAllParticipating();return json(res,200,{groups:Object.values(groups).map(g=>({id:g.id,subject:g.subject,participants:g.participants?.length||0}))});}catch(e){return json(res,500,{error:e.message});}});
