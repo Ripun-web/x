@@ -67,6 +67,7 @@ function auth(req,res,next) {
   next();
 }
 function csrf(req,res,next) {
+  if (['GET','HEAD','OPTIONS'].includes(req.method)) return next();
   if(!req.session || !req.get('x-csrf-token') || !safeEqual(req.get('x-csrf-token'),req.session.csrf)) return json(res,403,{error:'CSRF validation failed'});
   next();
 }
