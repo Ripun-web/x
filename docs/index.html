@@ -4,4 +4,24 @@
   headers: {'Content-Type':'application/json','X-CSRF-Token': csrf},
   body: JSON.stringify({phone:'919876543210', message:'Hello'})
 });
-const data = await r.json();</pre><h2>Deployment notes</h2><p>Mount one Railway Volume at <code>/data</code>. SQLite and Baileys credentials are stored there. Set DASHBOARD_PIN and SESSION_SECRET in Railway Variables for production. Keep the auth directory and .env private.</p><p>WhatsApp Web automation is unofficial; use only for consent-based communication and observe WhatsApp terms.</p></body></html>
+const data = await r.json();</pre><h2>Node.js example</h2><pre>const response = await fetch('/api/send-message', {
+  method: 'POST',
+  headers: {'Content-Type':'application/json','X-CSRF-Token': csrf},
+  body: JSON.stringify({phone:'919876543210', message:'Hello'})
+});
+console.log(await response.json());</pre><h2>PHP cURL example</h2><pre>$ch = curl_init($baseUrl . '/api/send-message');
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-CSRF-Token: ' . $csrf],
+  CURLOPT_POSTFIELDS => json_encode(['phone'=>'919876543210','message'=>'Hello']),
+  CURLOPT_COOKIEJAR => $cookieFile,
+  CURLOPT_COOKIEFILE => $cookieFile
+]);
+echo curl_exec($ch);</pre><h2>Python Requests example</h2><pre>import requests
+s = requests.Session()
+# Log in first; store the returned CSRF token.
+r = s.post(base_url + '/api/send-message',
+  json={'phone':'919876543210','message':'Hello'},
+  headers={'X-CSRF-Token': csrf})
+print(r.json())</pre><h2>Deployment notes</h2><p>Mount one Railway Volume at <code>/data</code>. SQLite and Baileys credentials are stored there. Set DASHBOARD_PIN and SESSION_SECRET in Railway Variables for production. Keep the auth directory and .env private.</p><p>WhatsApp Web automation is unofficial; use only for consent-based communication and observe WhatsApp terms.</p></body></html>
