@@ -6,9 +6,12 @@
   "main": "connector.js",
   "scripts": {
     "start": "node connector.js",
-    "check": "node --check connector.js && node --check config.js && node --check public/assets/js/api.js && node --check public/assets/js/app.js"
+    "check": "node --check connector.js && node --check config.js && node --check public/assets/js/api.js && node --check public/assets/js/app.js",
+    "test": "node tests/smoke.js"
   },
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@whiskeysockets/baileys": "^6.7.18",
     "better-sqlite3": "^11.7.0",
