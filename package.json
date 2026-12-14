@@ -1,0 +1,23 @@
+{
+  "name": "rb-whatsapp-manager",
+  "version": "7.0.0",
+  "private": true,
+  "description": "RB WhatsApp Manager — single-service Baileys WhatsApp API platform",
+  "main": "connector.js",
+  "scripts": {
+    "start": "node connector.js",
+    "check": "node --check connector.js && node --check config.js && node --check public/assets/js/api.js && node --check public/assets/js/app.js"
+  },
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.18",
+    "better-sqlite3": "^11.7.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "pino": "^10.1.0",
+    "qrcode": "^1.5.4"
+  }
+}
